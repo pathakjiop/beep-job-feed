@@ -1,0 +1,10 @@
+- Fixed experience filtering so fresher jobs are not missed.
+- Updated `min_years()` to read the minimum experience correctly.
+- Fresher and internship roles now count as 0 years of experience.
+- Fixed city matching to ignore uppercase/lowercase differences and extra spaces.
+- Improved duplicate job detection using company, title, and city.
+- Added `feed.search()` to filter jobs by city, role, and fresher eligibility.
+- Added a FastAPI `GET /jobs` endpoint with filtering, pagination, and sorting.
+- Added a `GET /health` endpoint to check API status.
+- All 3 provided tests pass using `pytest -q`; no source files were deleted.
+- API is not deployed yet, and no GitHub remote is configured.

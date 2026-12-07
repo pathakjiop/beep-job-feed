@@ -1,12 +1,11 @@
-"""Tiny job feed for freshers. Read data/jobs.json, clean it, and filter it."""
-import json, re
+"""Load, clean, and search the job feed."""
 
-CITY_ALIASES = {
-    "bangalore": "Bengaluru", 
-    "gurgaon": "Gurugram", 
-    "delhi": "New Delhi", 
-    "navi mumbai": "Mumbai"
-}
+import json
+import re
+
+
+CITY_ALIASES = {"bangalore": "Bengaluru", "gurgaon": "Gurugram", "delhi": "New Delhi", "navi mumbai": "Mumbai"}
+
 
 def load(path="data/jobs.json"):
     with open(path) as f:
@@ -44,3 +43,21 @@ def dedupe(jobs):
 
 def fresher_feed(jobs):
     return [dict(j, city=normalize_city(j["city"])) for j in dedupe(jobs) if is_fresher(j)]
+
+
+def search(jobs, city=None, role_contains=None, fresher_only=True):
+    """Return matching jobs, newest first, with normalized cities."""
+    if fresher_only:
+        cleaned = fresher_feed(jobs)
+    else:
+        cleaned = [dict(job, city=normalize_city(job["city"])) for job in dedupe(jobs)]
+
+    city = normalize_city(city) if city and city.strip() else None
+    role = role_contains.strip().casefold() if role_contains else None
+    matches = (
+        job for job in cleaned
+        if (not city or job["city"].casefold() == city.casefold())
+        and (not role or role in job["title"].casefold())
+    )
+    by_id = sorted(matches, key=lambda job: job.get("id", ""))
+    return sorted(by_id, key=lambda job: job.get("posted_on", ""), reverse=True)
